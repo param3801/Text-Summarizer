@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Summarizer</title>
+
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #e0f7fa, #f5f7fa);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 700px;
+        padding: 30px;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease;
+    }
+
+    .container:hover {
+        transform: translateY(-3px);
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 5px;
+        color: #00acc1;
+        font-weight: 600;
+    }
+
+    h3 {
+        text-align: center;
+        margin-top: 0;
+        margin-bottom: 25px;
+        color: #666;
+        font-weight: 400;
+    }
+
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    textarea {
+        height: 160px;
+        padding: 14px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        font-size: 15px;
+        resize: none;
+        outline: none;
+        transition: all 0.2s ease;
+    }
+
+    textarea:focus {
+        border-color: #00acc1;
+        box-shadow: 0 0 0 2px rgba(0, 172, 193, 0.1);
+    }
+
+    button {
+        padding: 12px;
+        border-radius: 25px;
+        border: none;
+        background: linear-gradient(135deg, #00acc1, #26c6da);
+        color: white;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(0, 172, 193, 0.3);
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .summary-output {
+        margin-top: 25px;
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 10px;
+        border: 1px solid #eee;
+    }
+
+    #summary-heading {
+        margin-top: 0;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+    #summary-output {
+        color: #444;
+        line-height: 1.5;
+    }
+
+</style>
+
+
+</head>
+
+<body>
+    <div class="container"> 
+
+
+    <h1>Text Summarizer</h1>
+    <h3>Summarize content using Hugging Face T5 Transformer</h3>
+
+    <form id="summarization-form">
+        <textarea id="dialogue-input" placeholder="Paste or type your text here..." required></textarea>
+        <button id="button" type="submit">Generate Summary</button>
+    </form>
+
+    <div class="summary-output">
+        <h3 id="summary-heading">Summary</h3>
+        <p id="summary-output"></p>
+    </div>
+
+</div>
+
+
+<script>
+    document.getElementById("summarization-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const dialogueInput = document.getElementById("dialogue-input");
+        const summaryText = document.getElementById("summary-output");
+        const submitButton = e.target.querySelector("button");
+
+        const dialogue = dialogueInput.value.trim();
+        if (!dialogue) return;
+
+        summaryText.innerHTML = "Processing...";
+        submitButton.disabled = true;
+
+        try {
+            const response = await fetch("/summarize", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ dialogue }),
+            });
+
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status}`);
+            }
+
+            const data = await response.json();
+            summaryText.innerHTML = data.summary || "No summary returned!";
+        } catch (err) {
+            summaryText.innerHTML = `Error: ${err.message}`;
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

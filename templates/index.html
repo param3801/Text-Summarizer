@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Summarizer</title>
+
+    <style>
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: aliceblue;
+            color: black;
+        }
+        .container{
+            max-width: 660px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 15px;
+            border-color: black;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            
+        }
+
+    h1{
+        text-align: center;
+        color: rgb(24, 234, 231);
+    }
+    h3{
+        text-align: center;
+        margin-top: 5px;
+        margin-bottom: 40px;
+    }
+    form{
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+         
+    }
+    textarea{
+        height: 150px;
+        padding: 10px;
+        border: 1px solid wheat;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+    button{
+        padding: 10px;
+        color: black;
+        border: 1px solid black;
+        border-radius: 20px;
+        background-color: rgb(133, 229, 238);
+        
+    }
+    button:hover{
+        background-color: rgb(54, 199, 225);
+    }
+    .summary-output{
+        margin-top: 20px;
+        background-color: antiquewhite;
+        padding: 15px;
+        border-radius: 5px;
+        border: 1px solid wheat;
+    }
+    #summary-heading{
+        margin-top: 0px;
+        margin-bottom: 0px;
+
+    }
+
+
+    </style>
+</head>
+<body>
+    <div class="container"> 
+
+        <h1>Text summarizer</h1>
+        <h3>Text summarizer using Hugging face Transformer T5 module</h3>
+
+        <form id="summarization-form">
+            <textarea id="dialogue-input"  placeholder="Enter your content here.. "  required></textarea>
+            <button id="button" type="submit">Submit</button>
+        </form>
+        <div class="summary-output">
+
+            <h3 id="summary-heading"> output content</h3>
+            <p id="summary-output"> </p>
+        </div>
+    </div>
+    
+
+    <script>
+
+        document.getElementById("summarization-form").addEventListener("submit",async (e) => {
+            e.preventDefault();  //prevent the default action of browser on form submit like refresh.
+
+
+            //get reference to element
+            const dialogueInput = document.getElementById("dialogue-input");
+            const summaryText = document.getElementById("summary-output");
+            const submitButton =e.target.querySelector("button");
+
+
+            const dialogue = dialogueInput.value.trim();
+            if(!dialogue) return ;
+
+            //show processing message and diasble button
+
+            summaryText.innerHTML = "Porcessing ..."
+            submitButton.disabled = true;
+
+            try{
+                // send dialogue to backend
+                const response = await fetch("/summarize",{
+                    method : "POST",
+                    headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify({dialogue}),
+                });
+
+                if(!response.ok){
+                    throw new Error (`server error: ${response.status}`);
+                    
+                }
+
+                const data = await response.json();
+                summaryText.innerHTML = data.summary || "No Summary returned! ";
+
+            }
+            catch(err){
+                summaryText.innerHTML = `Error: ${err.message}`;
+            }
+            finally{
+                submitButton.disabled = false;
+            }
+
+        });
+    </script>
+</body>
+</html>

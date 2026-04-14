@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Text Summarizer</title>
+    <link rel="stylesheet" href="./modern_style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Text Summarizer</h1>
+            <p>Powered by Hugging Face T5 Transformer</p>
+        </header>
+
+        <main class="summarizer-box">
+            <div class="input-section">
+                <label for="input-text">Input Content</label>
+                <textarea id="dialogue-input" placeholder="Paste your long article or text here..."></textarea>
+                <button type="submit" id="button" class="btn-submit">Summarize Now</button>
+            </div>
+
+            <div class="output-section">
+                <label>Summary Output</label>
+                <div id="output-text" class="output-placeholder">
+                    Your summarized text will appear here...
+                    <p id="summary-output"></p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    
+    <script>
+
+        document.getElementById("summarization-form").addEventListener("submit",async (e) => {
+            e.preventDefault();  //prevent the default action of browser on form submit like refresh.
+
+
+            //get reference to element
+            const dialogueInput = document.getElementById("dialogue-input");
+            const summaryText = document.getElementById("summary-output");
+            const submitButton =e.target.querySelector("button");
+
+
+            const dialogue = dialogueInput.value.trim();
+            if(!dialogue) return ;
+
+            //show processing message and diasble button
+
+            summaryText.innerHTML = "Porcessing ..."
+            submitButton.disabled = true;
+
+            try{
+                // send dialogue to backend
+                const response = await fetch("/summarize",{
+                    method : "POST",
+                    headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify({dialogue}),
+                });
+
+                if(!response.ok){
+                    throw new Error (`server error: ${response.status}`);
+                    
+                }
+
+                const data = await response.json();
+                summaryText.innerHTML = data.summary || "No Summary returned! ";
+
+            }
+            catch(err){
+                summaryText.innerHTML = `Error: ${err.message}`;
+            }
+            finally{
+                submitButton.disabled = false;
+            }
+
+        });
+    </script>
+</body>
+</html>
